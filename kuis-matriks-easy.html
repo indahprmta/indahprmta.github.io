@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Matriks SMA</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f4f8;
+        }
+        /* Style Kurung Matriks */
+        .matrix-bracket {
+            position: relative;
+            display: inline-flex;
+            padding: 8px 12px;
+            align-items: center;
+        }
+        .matrix-bracket::before, .matrix-bracket::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            border: 2px solid #334155;
+        }
+        .matrix-bracket::before {
+            left: 0;
+            border-right: none;
+            border-radius: 6px 0 0 6px;
+        }
+        .matrix-bracket::after {
+            right: 0;
+            border-left: none;
+            border-radius: 0 6px 6px 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between p-4 md:p-8">
+
+    <header class="max-w-5xl mx-auto w-full mb-6">
+        <!-- Banner Title -->
+        <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4 mb-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-indigo-700 flex items-center gap-2">
+                    <i class="fa-solid fa-users-gear"></i> Kuis Matriks Kelompok
+                </h1>
+                <p class="text-sm text-slate-500 mt-1">Kompetisi 4 Kelompok (Masing-masing 5 Kali Giliran)</p>
+            </div>
+            <!-- Indicator Giliran Saat Ini -->
+            <div id="current-turn-indicator" class="bg-indigo-600 text-white px-5 py-2.5 rounded-xl font-bold text-center shadow-md animate-pulse">
+                Giliran: <span id="current-group-name">Kelompok 1</span>
+            </div>
+        </div>
+
+        <!-- Group Leaderboard / Scoreboard Grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <!-- Kelompok 1 -->
+            <div id="card-group-0" class="bg-white rounded-xl p-3 border-2 border-indigo-500 shadow-md transition-all">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="font-bold text-indigo-700 text-sm">Kelompok 1</span>
+                    <span id="turns-0" class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2 py-0.5 rounded-full">Sisa: 5</span>
+                </div>
+                <div class="text-2xl font-bold text-slate-800" id="score-0">0 <span class="text-xs font-normal text-slate-500">Poin</span></div>
+            </div>
+            <!-- Kelompok 2 -->
+            <div id="card-group-1" class="bg-white rounded-xl p-3 border-2 border-slate-200 shadow-sm transition-all">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="font-bold text-emerald-700 text-sm">Kelompok 2</span>
+                    <span id="turns-1" class="text-xs bg-emerald-100 text-emerald-700 font-semibold px-2 py-0.5 rounded-full">Sisa: 5</span>
+                </div>
+                <div class="text-2xl font-bold text-slate-800" id="score-1">0 <span class="text-xs font-normal text-slate-500">Poin</span></div>
+            </div>
+            <!-- Kelompok 3 -->
+            <div id="card-group-2" class="bg-white rounded-xl p-3 border-2 border-slate-200 shadow-sm transition-all">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="font-bold text-amber-700 text-sm">Kelompok 3</span>
+                    <span id="turns-2" class="text-xs bg-amber-100 text-amber-700 font-semibold px-2 py-0.5 rounded-full">Sisa: 5</span>
+                </div>
+                <div class="text-2xl font-bold text-slate-800" id="score-2">0 <span class="text-xs font-normal text-slate-500">Poin</span></div>
+            </div>
+            <!-- Kelompok 4 -->
+            <div id="card-group-3" class="bg-white rounded-xl p-3 border-2 border-slate-200 shadow-sm transition-all">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="font-bold text-rose-700 text-sm">Kelompok 4</span>
+                    <span id="turns-3" class="text-xs bg-rose-100 text-rose-700 font-semibold px-2 py-0.5 rounded-full">Sisa: 5</span>
+                </div>
+                <div class="text-2xl font-bold text-slate-800" id="score-3">0 <span class="text-xs font-normal text-slate-500">Poin</span></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto w-full flex-1">
+        <!-- Legend Level Kesulitan -->
+        <div class="flex flex-wrap justify-center gap-4 mb-6 text-sm font-medium">
+            <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+                <span class="w-4 h-4 rounded-full bg-emerald-500 inline-block"></span>
+                <span>Mudah (10 Poin)</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+                <span class="w-4 h-4 rounded-full bg-amber-500 inline-block"></span>
+                <span>Sedang (20 Poin)</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
+                <span class="w-4 h-4 rounded-full bg-rose-500 inline-block"></span>
+                <span>Sulit (30 Poin)</span>
+            </div>
+        </div>
+
+        <!-- Grid 20 Kotak -->
+        <div id="grid-container" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-4">
+            <!-- Kotak 1 - 20 akan digenerate melalui JavaScript -->
+        </div>
+    </main>
+
+    <footer class="mt-8 text-center text-sm text-slate-500">
+        <p>© Kuis Matematika SMA - Operasi Aljabar Matriks</p>
+    </footer>
+
+    <div id="quiz-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 relative animate-fade-in">
+            <!-- Header Modal -->
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <span id="modal-group-tag" class="bg-indigo-700 text-white font-bold px-2.5 py-1 rounded-lg text-xs">Kelompok 1</span>
+                    <span id="modal-number" class="bg-slate-700 text-white font-bold px-2.5 py-1 rounded-lg text-xs">Soal #1</span>
+                    <span id="modal-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold">Mudah - 10 Poin</span>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 transition-colors text-xl font-bold p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Teks Pertanyaan -->
+            <div class="mb-6">
+                <p id="modal-instruction" class="text-slate-700 font-medium text-center mb-4">Hitunglah matriks hasil berikut:</p>
+                
+                <!-- Display Formula Matriks -->
+                <div id="matrix-display" class="flex flex-wrap items-center justify-center gap-3 text-lg md:text-xl font-bold text-slate-800 my-4">
+                    <!-- Dinamis diisi JS -->
+                </div>
+            </div>
+
+            <!-- Form Input Jawaban Matriks -->
+            <div class="bg-slate-50 p-4 rounded-xl mb-6 border border-slate-200">
+                <label class="block text-xs font-semibold text-slate-500 text-center uppercase tracking-wider mb-3">Isi Entri Matriks Hasil:</label>
+                <div class="flex justify-center">
+                    <div class="matrix-bracket bg-white shadow-inner rounded-lg p-2">
+                        <div class="grid grid-cols-2 gap-3 w-40">
+                            <input type="number" id="cell-0" class="w-full h-12 text-center text-lg font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="a11">
+                            <input type="number" id="cell-1" class="w-full h-12 text-center text-lg font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="a12">
+                            <input type="number" id="cell-2" class="w-full h-12 text-center text-lg font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="a21">
+                            <input type="number" id="cell-3" class="w-full h-12 text-center text-lg font-bold border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="a22">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert Pesan Feedback -->
+            <div id="modal-feedback" class="hidden mb-4 p-3 rounded-lg text-sm text-center font-semibold"></div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="w-1/3 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-semibold hover:bg-slate-50 transition-all">Batal</button>
+                <button id="btn-submit" onclick="submitAnswer()" class="w-2/3 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all">Kirim Jawaban</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* Data 20 Soal Matriks */
+        const questionsData = [
+            // Level Mudah (10 Poin) - Penjumlahan / Pengurangan Sederhana
+            { id: 1, level: 'easy', points: 10, type: 'add', A: [[2, 1], [3, 4]], B: [[1, 2], [0, 1]] },
+            { id: 2, level: 'easy', points: 10, type: 'add', A: [[5, 2], [1, 3]], B: [[2, 4], [3, 0]] },
+            { id: 3, level: 'easy', points: 10, type: 'sub', A: [[6, 4], [5, 7]], B: [[2, 1], [3, 2]] },
+            { id: 4, level: 'easy', points: 10, type: 'sub', A: [[8, 3], [4, 9]], B: [[3, 1], [2, 5]] },
+            { id: 5, level: 'easy', points: 10, type: 'scalar', k: 2, A: [[3, 1], [4, 2]] },
+            { id: 6, level: 'easy', points: 10, type: 'add', A: [[0, 5], [2, 1]], B: [[4, 3], [1, 6]] },
+            { id: 7, level: 'easy', points: 10, type: 'sub', A: [[9, 7], [6, 8]], B: [[4, 2], [3, 5]] },
+
+            // Level Sedang (20 Poin) - Ada Angka Negatif
+            { id: 8, level: 'medium', points: 20, type: 'add', A: [[-2, 4], [5, -1]], B: [[3, -2], [-1, 4]] },
+            { id: 9, level: 'medium', points: 20, type: 'sub', A: [[4, -3], [-2, 6]], B: [[-1, 2], [3, -4]] },
+            { id: 10, level: 'medium', points: 20, type: 'scalar', k: -3, A: [[2, -1], [-4, 3]] },
+            { id: 11, level: 'medium', points: 20, type: 'add', A: [[-5, -2], [4, 3]], B: [[2, 6], [-3, -1]] },
+            { id: 12, level: 'medium', points: 20, type: 'sub', A: [[3, 0], [-4, 5]], B: [[5, -2], [1, -3]] },
+            { id: 13, level: 'medium', points: 20, type: 'scalar', k: 4, A: [[-2, 3], [1, -5]] },
+
+            // Level Sulit (30 Poin) - Operasi Campuran
+            { id: 14, level: 'hard', points: 30, type: 'mixed', k: 2, A: [[1, 3], [2, 4]], op: '+', B: [[-1, 0], [3, 2]] },
+            { id: 15, level: 'hard', points: 30, type: 'mixed', k: 3, A: [[2, -1], [0, 4]], op: '-', B: [[4, 1], [-2, 3]] },
+            { id: 16, level: 'hard', points: 30, type: 'mixed', k: -2, A: [[3, 2], [-1, 0]], op: '+', B: [[5, -3], [2, 4]] },
+            { id: 17, level: 'hard', points: 30, type: 'mixed', k: 2, A: [[-3, 1], [4, -2]], op: '-', B: [[-2, 5], [1, -4]] },
+            { id: 18, level: 'hard', points: 30, type: 'mixed', k: 5, A: [[1, -2], [0, 3]], op: '-', B: [[3, -4], [2, 1]] },
+            { id: 19, level: 'hard', points: 30, type: 'mixed', k: 3, A: [[-1, 2], [3, -3]], op: '+', B: [[4, -5], [-2, 6]] },
+            { id: 20, level: 'hard', points: 30, type: 'mixed', k: -4, A: [[1, -1], [2, 0]], op: '-', B: [[-3, 2], [1, -4]] }
+        ];
+
+        // Status Kelompok & Game
+        const groups = [
+            { id: 0, name: 'Kelompok 1', score: 0, turnsLeft: 5, colorClass: 'border-indigo-500 bg-indigo-50/50' },
+            { id: 1, name: 'Kelompok 2', score: 0, turnsLeft: 5, colorClass: 'border-emerald-500 bg-emerald-50/50' },
+            { id: 2, name: 'Kelompok 3', score: 0, turnsLeft: 5, colorClass: 'border-amber-500 bg-amber-50/50' },
+            { id: 3, name: 'Kelompok 4', score: 0, turnsLeft: 5, colorClass: 'border-rose-500 bg-rose-50/50' }
+        ];
+
+        let currentGroupIndex = 0;
+        let activeQuestion = null;
+        let answeredState = {}; // { id: { isCorrect: bool, groupIndex: number } }
+
+        window.onload = function() {
+            renderGrid();
+            updateScoreboard();
+        };
+
+        function updateScoreboard() {
+            // Update skor & sisa giliran
+            groups.forEach((g, idx) => {
+                document.getElementById(`score-${idx}`).innerHTML = `${g.score} <span class="text-xs font-normal text-slate-500">Poin</span>`;
+                document.getElementById(`turns-${idx}`).innerText = `Sisa: ${g.turnsLeft}`;
+
+                const card = document.getElementById(`card-group-${idx}`);
+                if (idx === currentGroupIndex) {
+                    card.className = `bg-white rounded-xl p-3 border-2 ${g.colorClass} shadow-lg ring-2 ring-indigo-400 transform scale-105 transition-all`;
+                } else {
+                    card.className = "bg-white rounded-xl p-3 border-2 border-slate-200 opacity-75 shadow-sm transition-all";
+                }
+            });
+
+            // Update giliran indicator di header
+            document.getElementById('current-group-name').innerText = groups[currentGroupIndex].name;
+        }
+
+        function nextTurn() {
+            // Cari kelompok berikutnya yang masih punya giliran
+            let attempts = 0;
+            do {
+                currentGroupIndex = (currentGroupIndex + 1) % 4;
+                attempts++;
+            } while (groups[currentGroupIndex].turnsLeft <= 0 && attempts < 4);
+
+            updateScoreboard();
+        }
+
+        function renderGrid() {
+            const container = document.getElementById('grid-container');
+            container.innerHTML = '';
+
+            questionsData.forEach(q => {
+                const isAnswered = answeredState.hasOwnProperty(q.id);
+                const btn = document.createElement('button');
+                
+                let levelBg = '';
+                let levelBadge = '';
+                if (q.level === 'easy') {
+                    levelBg = 'hover:bg-emerald-50 text-emerald-600 border-emerald-300';
+                    levelBadge = 'bg-emerald-100 text-emerald-700';
+                } else if (q.level === 'medium') {
+                    levelBg = 'hover:bg-amber-50 text-amber-600 border-amber-300';
+                    levelBadge = 'bg-amber-100 text-amber-700';
+                } else {
+                    levelBg = 'hover:bg-rose-50 text-rose-600 border-rose-300';
+                    levelBadge = 'bg-rose-100 text-rose-700';
+                }
+
+                if (isAnswered) {
+                    const ansInfo = answeredState[q.id];
+                    if (ansInfo.isCorrect) {
+                        levelBg = 'bg-emerald-600 text-white border-emerald-600 opacity-90 cursor-not-allowed';
+                    } else {
+                        levelBg = 'bg-rose-600 text-white border-rose-600 opacity-90 cursor-not-allowed';
+                    }
+                }
+
+                btn.className = `h-28 rounded-2xl border-2 flex flex-col items-center justify-center p-3 transition-all transform hover:-translate-y-1 shadow-sm font-bold relative bg-white ${levelBg}`;
+                btn.disabled = isAnswered;
+                btn.onclick = () => openModal(q);
+
+                btn.innerHTML = `
+                    <span class="text-2xl">${q.id}</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full mt-1 ${isAnswered ? 'bg-white/20 text-white' : levelBadge}">
+                        ${q.points} Poin
+                    </span>
+                    ${isAnswered ? `
+                        <div class="absolute top-2 right-2 text-xs bg-black/30 px-1.5 py-0.5 rounded text-white flex items-center gap-1">
+                            <i class="fa-solid ${answeredState[q.id].isCorrect ? 'fa-check' : 'fa-xmark'}"></i>
+                            K${answeredState[q.id].groupIndex + 1}
+                        </div>
+                    ` : ''}
+                `;
+
+                container.appendChild(btn);
+            });
+        }
+
+        function openModal(q) {
+            activeQuestion = q;
+            
+            // Header modal info
+            const curGroup = groups[currentGroupIndex];
+            document.getElementById('modal-group-tag').innerText = curGroup.name;
+            document.getElementById('modal-number').innerText = `Soal #${q.id}`;
+            
+            const badge = document.getElementById('modal-badge');
+            if (q.level === 'easy') {
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700";
+                badge.innerText = `Mudah - ${q.points} Poin`;
+            } else if (q.level === 'medium') {
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700";
+                badge.innerText = `Sedang - ${q.points} Poin`;
+            } else {
+                badge.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700";
+                badge.innerText = `Sulit - ${q.points} Poin`;
+            }
+
+            for (let i = 0; i < 4; i++) {
+                const input = document.getElementById(`cell-${i}`);
+                input.value = '';
+                input.disabled = false;
+            }
+
+            document.getElementById('modal-feedback').className = 'hidden mb-4 p-3 rounded-lg text-sm text-center font-semibold';
+            document.getElementById('btn-submit').style.display = 'block';
+
+            renderMatrixFormula(q);
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+
+        function formatMatrixHTML(mat) {
+            return `
+                <div class="matrix-bracket bg-slate-50 shadow-inner rounded-lg p-1.5 mx-1 inline-flex">
+                    <div class="grid grid-cols-2 gap-2 text-center text-base md:text-lg font-bold min-w-[70px]">
+                        <div>${mat[0][0]}</div><div>${mat[0][1]}</div>
+                        <div>${mat[1][0]}</div><div>${mat[1][1]}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMatrixFormula(q) {
+            const display = document.getElementById('matrix-display');
+            let html = '';
+
+            if (q.type === 'add') {
+                html = `${formatMatrixHTML(q.A)} <span class="text-xl font-bold text-indigo-600 mx-1">+</span> ${formatMatrixHTML(q.B)}`;
+            } else if (q.type === 'sub') {
+                html = `${formatMatrixHTML(q.A)} <span class="text-xl font-bold text-indigo-600 mx-1">-</span> ${formatMatrixHTML(q.B)}`;
+            } else if (q.type === 'scalar') {
+                html = `<span class="text-xl font-bold text-indigo-600 mx-1">${q.k}</span> <span class="text-xl font-bold">×</span> ${formatMatrixHTML(q.A)}`;
+            } else if (q.type === 'mixed') {
+                const opSign = q.op === '+' ? '+' : '-';
+                html = `<span class="text-xl font-bold text-indigo-600 mx-1">${q.k}</span> <span class="text-xl font-bold">×</span> ${formatMatrixHTML(q.A)} <span class="text-xl font-bold text-indigo-600 mx-1">${opSign}</span> ${formatMatrixHTML(q.B)}`;
+            }
+
+            html += ` <span class="text-xl font-bold text-slate-600 mx-1">=</span> <span class="text-xl font-bold text-indigo-700">?</span>`;
+            display.innerHTML = html;
+        }
+
+        function calculateCorrectMatrix(q) {
+            if (q.type === 'add') {
+                return [
+                    [q.A[0][0] + q.B[0][0], q.A[0][1] + q.B[0][1]],
+                    [q.A[1][0] + q.B[1][0], q.A[1][1] + q.B[1][1]]
+                ];
+            } else if (q.type === 'sub') {
+                return [
+                    [q.A[0][0] - q.B[0][0], q.A[0][1] - q.B[0][1]],
+                    [q.A[1][0] - q.B[1][0], q.A[1][1] - q.B[1][1]]
+                ];
+            } else if (q.type === 'scalar') {
+                return [
+                    [q.k * q.A[0][0], q.k * q.A[0][1]],
+                    [q.k * q.A[1][0], q.k * q.A[1][1]]
+                ];
+            } else if (q.type === 'mixed') {
+                const scaledA = [
+                    [q.k * q.A[0][0], q.k * q.A[0][1]],
+                    [q.k * q.A[1][0], q.k * q.A[1][1]]
+                ];
+                if (q.op === '+') {
+                    return [
+                        [scaledA[0][0] + q.B[0][0], scaledA[0][1] + q.B[0][1]],
+                        [scaledA[1][0] + q.B[1][0], scaledA[1][1] + q.B[1][1]]
+                    ];
+                } else {
+                    return [
+                        [scaledA[0][0] - q.B[0][0], scaledA[0][1] - q.B[0][1]],
+                        [scaledA[1][0] - q.B[1][0], scaledA[1][1] - q.B[1][1]]
+                    ];
+                }
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('quiz-modal').classList.add('hidden');
+        }
+
+        function submitAnswer() {
+            const inputs = [
+                document.getElementById('cell-0').value,
+                document.getElementById('cell-1').value,
+                document.getElementById('cell-2').value,
+                document.getElementById('cell-3').value
+            ];
+
+            if (inputs.some(val => val === '')) {
+                const feedback = document.getElementById('modal-feedback');
+                feedback.className = 'mb-4 p-3 rounded-lg text-sm text-center font-semibold bg-amber-100 text-amber-800 border border-amber-200 block';
+                feedback.innerText = 'Harap isi semua entri matriks!';
+                return;
+            }
+
+            const userMatrix = [
+                [parseInt(inputs[0]), parseInt(inputs[1])],
+                [parseInt(inputs[2]), parseInt(inputs[3])]
+            ];
+
+            const correctMatrix = calculateCorrectMatrix(activeQuestion);
+
+            const isCorrect = 
+                userMatrix[0][0] === correctMatrix[0][0] &&
+                userMatrix[0][1] === correctMatrix[0][1] &&
+                userMatrix[1][0] === correctMatrix[1][0] &&
+                userMatrix[1][1] === correctMatrix[1][1];
+
+            const feedback = document.getElementById('modal-feedback');
+            feedback.classList.remove('hidden');
+
+            const curGroup = groups[currentGroupIndex];
+
+            if (isCorrect) {
+                curGroup.score += activeQuestion.points;
+                feedback.className = 'mb-4 p-3 rounded-lg text-sm text-center font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 block';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Benar! ${curGroup.name} mendapatkan +${activeQuestion.points} poin.`;
+            } else {
+                feedback.className = 'mb-4 p-3 rounded-lg text-sm text-center font-semibold bg-rose-100 text-rose-800 border border-rose-200 block';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Jawaban Kurang Tepat.<br>Kunci: <b>[ [${correctMatrix[0][0]}, ${correctMatrix[0][1]}], [${correctMatrix[1][0]}, ${correctMatrix[1][1]}] ]</b>`;
+            }
+
+            // Kurangi sisa giliran kelompok ini
+            curGroup.turnsLeft--;
+
+            // Simpan status kuis
+            answeredState[activeQuestion.id] = { isCorrect, groupIndex: currentGroupIndex };
+
+            // Sembunyikan tombol submit & disable input
+            document.getElementById('btn-submit').style.display = 'none';
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`cell-${i}`).disabled = true;
+            }
+
+            // Pindah giliran ke kelompok berikutnya
+            nextTurn();
+            renderGrid();
+        }
+    </script>
+</body>
+</html>
